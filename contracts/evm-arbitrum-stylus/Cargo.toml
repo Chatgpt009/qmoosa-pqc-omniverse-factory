@@ -1,0 +1,8 @@
+[package]
+name = "qmoosa-arbitrum-stylus"
+version = "0.1.0"
+edition = "2021"
+
+# Scaffold only — requires Rust/Cargo + cargo-stylus + audited ML-DSA-65 verifier.
+[lib]
+crate-type = ["cdylib"]

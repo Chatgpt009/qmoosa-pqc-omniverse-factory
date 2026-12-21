@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QMoosa PQC Omniverse Factory — Inventory, CBOM & Registry</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">Q</div>
+        <div>
+          <h1>QMoosa PQC Omniverse Factory</h1>
+          <p class="subtitle">Lean 4.37.1 Verified · 5W1H Cryptographic Inventory · CycloneDX CBOM · 100k-Scalable Registry</p>
+        </div>
+      </div>
+      <nav class="nav" id="main-nav">
+        <a href="#/projects" data-route="projects">Projects</a>
+        <a href="#/blockchains" data-route="blockchains">Blockchains (40)</a>
+        <a href="#/inventory" data-route="inventory">5W1H Inventory</a>
+        <a href="#/cbom" data-route="cbom">CBOM</a>
+        <a href="#/automaton" data-route="automaton">Conway Engine</a>
+        <a href="#/wallets" data-route="wallets">Wallets</a>
+        <a href="https://github.com/Chatgpt009" target="_blank" rel="noopener">GitHub: Chatgpt009 ↗</a>
+      </nav>
+    </header>
+
+    <section class="kpi-strip" id="kpi-strip"></section>
+
+    <main id="view-root" class="view-root">
+      <p class="muted">Loading registry, cryptographic inventory, and CBOM...</p>
+    </main>
+
+    <footer class="footer">
+      <span>Zero-Mock Policy: Only real local registry data &amp; live browser wallet detection are displayed.</span>
+      <span>Monorepo replaces 100,000 separate GitHub repos to respect API rate limits.</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Generated large registry outputs (regenerate locally via registry/generate_registry.py)
+registry/dist/
+blockchain-repos/
+*.jsonl
+node_modules/
+.lake/
+__pycache__/
+*.pyc

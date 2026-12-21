@@ -1,0 +1,5 @@
+name = "qmoosa-tokenomics-proofs"
+defaultTargets = ["TokenomicsInvariants"]
+
+[[lean_lib]]
+name = "TokenomicsInvariants"

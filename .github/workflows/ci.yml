@@ -1,0 +1,60 @@
+name: QMoosa PQC Factory CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan & verify Lean 4.37.1 proofs
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          "$HOME/.elan/bin/lean" lean-proofs/TokenomicsInvariants.lean
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run CBOM SAST scanner & 5W1H inventory audit
+        run: python crypto-inventory/scan_cbom.py
+
+      - name: Smoke-test 100k registry generator
+        run: python registry/generate_registry.py --count 1000 --format jsonl --out /tmp/tokens-check.jsonl
+
+      - name: Run Conway Automaton engine self-test
+        run: python engine/conway-automaton/conway_engine.py
+
+  deploy-pages:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare static bundle
+        run: |
+          mkdir -p _site/registry _site/crypto-inventory
+          cp -r web/* _site/
+          cp registry/tokens.json _site/registry/tokens.json
+          cp registry/blockchains.json _site/registry/blockchains.json
+          cp crypto-inventory/inventory.json _site/crypto-inventory/inventory.json
+          cp crypto-inventory/cbom.cdx.json _site/crypto-inventory/cbom.cdx.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

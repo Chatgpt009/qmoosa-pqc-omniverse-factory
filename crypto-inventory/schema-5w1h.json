@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QMoosaCryptographicInventory5W1H",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assetId",
+    "category",
+    "migrationStatus",
+    "hndlRisk",
+    "controlScope",
+    "keyCustody",
+    "discoveryMethod",
+    "cbomRef",
+    "fiveW1H"
+  ],
+  "properties": {
+    "assetId": { "type": "string", "minLength": 3 },
+    "category": {
+      "type": "string",
+      "enum": ["operational", "software", "network", "managed_hardware"]
+    },
+    "migrationStatus": {
+      "type": "string",
+      "enum": ["legacyVulnerable", "inventoried", "hybridPqc", "quantumSafe"]
+    },
+    "hndlRisk": {
+      "type": "string",
+      "enum": ["critical", "high", "medium", "low"]
+    },
+    "controlScope": {
+      "type": "string",
+      "enum": ["direct_control", "vendor_influence"]
+    },
+    "keyCustody": {
+      "type": "string",
+      "enum": ["customer_managed", "vendor_managed", "byok", "not_applicable"]
+    },
+    "discoveryMethod": {
+      "type": "string",
+      "enum": ["sast", "dast", "iast", "passive_network", "declared_not_scanned", "ci_cd"]
+    },
+    "cbomRef": { "type": "string", "minLength": 3 },
+    "dataRetentionYears": { "type": "integer", "minimum": 0 },
+    "fiveW1H": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "where", "why", "who", "when", "how"],
+      "properties": {
+        "what": { "type": "string", "minLength": 3 },
+        "where": { "type": "string", "minLength": 3 },
+        "why": { "type": "string", "minLength": 3 },
+        "who": { "type": "string", "minLength": 3 },
+        "when": { "type": "string", "minLength": 3 },
+        "how": { "type": "string", "minLength": 3 }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+[package]
+name = "qmoosa-conway-automaton"
+version = "0.1.0"
+edition = "2021"
+
+# Scaffold only — requires Rust/Cargo toolchain to compile.
+[lib]
+name = "qmoosa_conway_automaton"
+path = "src/lib.rs"
