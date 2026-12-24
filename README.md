@@ -96,3 +96,9 @@ python -m http.server 8080 --directory web
 ```
 
 See [AGENTS.md](./AGENTS.md) for the honest **verified vs scaffold** status matrix.
+
+## About & Full-Truth Disclosure (Zero-Mock Policy)
+
+- **What this IS:** An open-source Post-Quantum Cryptography (PQC) architectural blueprint, formally verified tokenomics spec (`Lean 4.37.1`, 7/7 theorems verified live), 4-category `5W1H` Cryptographic Inventory, CycloneDX 1.6 CBOM + SAST validator, deterministic 100,000-entry registry (unique 3–4 letter tickers across 40 blockchains), Conway Automaton engine, and zero-build GitHub Pages web explorer (`web/`).
+- **What this is NOT:** These projects are **NOT deployed on-chain cryptocurrencies, NOT live token sales, have NO financial value, and contain NO fake wallet balances or mock signatures**. `Rattle (.rt/.antt)`, `Arbitrum Stylus`, `Solana Anchor`, and `ICP Motoko` files are unverified/uncompiled scaffolds until built with native toolchains and audited `liboqs`/`pqcrypto` FIPS 203/204/205 libraries.
+- **GitHub Pages Deployment:** [`.github/workflows/pages.yml`](./.github/workflows/pages.yml) deploys `web/` automatically once **Settings → Pages → Source: GitHub Actions** is enabled on each repository.

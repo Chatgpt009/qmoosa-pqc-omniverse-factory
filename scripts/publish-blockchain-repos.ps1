@@ -39,6 +39,7 @@ param(
   [int]$MaxRepos = 1,
   [ValidateRange(30, 300)]
   [int]$DelaySeconds = 60,
+  [switch]$SetAbout,
   [switch]$Execute
 )
 
@@ -131,8 +132,38 @@ function Publish-SingleRepo {
   }
 }
 
+function Update-RepoAbout {
+  param(
+    [string]$FullName,
+    [string]$Description,
+    [string]$Homepage,
+    [string[]]$Topics
+  )
+  if (-not $Execute) {
+    Write-Host "[DRY RUN] Would update About on '$FullName' -> $Description | $Homepage" -ForegroundColor Yellow
+    return
+  }
+  $prevPref = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try {
+    & gh repo edit $FullName --description $Description --homepage $Homepage
+    foreach ($t in $Topics) {
+      & gh repo edit $FullName --add-topic $t 2>$null | Out-Null
+    }
+  } finally {
+    $ErrorActionPreference = $prevPref
+  }
+}
+
 if ($Mode -eq "monorepo") {
   Publish-SingleRepo -LocalPath $Root -RepoName "qmoosa-pqc-omniverse-factory"
+  if ($SetAbout) {
+    Update-RepoAbout `
+      -FullName "$Owner/qmoosa-pqc-omniverse-factory" `
+      -Description "Open-source PQC architecture blueprint: 100k unique 3-4 letter ticker registry across 40 blockchains, Lean 4.37.1 proofs (verified), Rattle .rt scaffold, 5W1H inventory, CBOM & Pages explorer. Not live tokens." `
+      -Homepage "https://$($Owner.ToLower()).github.io/qmoosa-pqc-omniverse-factory/" `
+      -Topics @("post-quantum-cryptography", "lean4", "cbom", "pqc", "rattle", "github-pages")
+  }
   if (-not $Execute) {
     Write-Host "`nTo actually publish, re-run with -Execute." -ForegroundColor Gray
   }
@@ -157,6 +188,14 @@ foreach ($item in $selected) {
   $localPath = Join-Path $ReposDir $item.repoName
   Write-Host "`n[$globalIdx/$($manifest.Count)] $($item.chainName) -> $($item.repoName) ($($item.projectCount) projects)" -ForegroundColor Cyan
   Publish-SingleRepo -LocalPath $localPath -RepoName $item.repoName
+  if ($SetAbout) {
+    $desc = "$($item.chainName) PQC blueprint: $($item.projectCount) unique 3-4 letter ticker specs, Lean 4.37.1 proofs (verified), Rattle .rt scaffold, 5W1H inventory, CBOM & live Pages app. Research only - not live tokens."
+    Update-RepoAbout `
+      -FullName "$Owner/$($item.repoName)" `
+      -Description $desc `
+      -Homepage $item.pagesUrl `
+      -Topics @("post-quantum-cryptography", "lean4", "cbom", "rattle", "github-pages", $item.chainId)
+  }
 
   if ($Execute -and $count -lt $selected.Count) {
     Write-Host "Pausing $DelaySeconds seconds to respect GitHub secondary rate limits..." -ForegroundColor Gray
