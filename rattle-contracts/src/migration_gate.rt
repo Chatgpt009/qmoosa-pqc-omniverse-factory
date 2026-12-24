@@ -1,0 +1,73 @@
+// QMoosa PQC Omniverse Factory — Rattle (.rt) 5W1H + CBOM PQC Migration Gate Scaffold
+// Status: EXPERIMENTAL RESEARCH PREVIEW SCAFFOLD (UNVERIFIED — requires Rattle + AnTT on Linux x86-64).
+// Mirrors Lean 4.37.1 Theorems 5, 6, and 7 in lean-proofs/TokenomicsInvariants.lean.
+
+#[derive(Clone, Copy)]
+pub enum MigrationStatus {
+    LegacyVulnerable,
+    Inventoried,
+    HybridPqc,
+    QuantumSafe,
+}
+
+#[derive(Clone, Copy)]
+pub struct FiveW1H {
+    pub has_what: bool,
+    pub has_where: bool,
+    pub has_why: bool,
+    pub has_who: bool,
+    pub has_when: bool,
+    pub has_how: bool,
+}
+
+#[derive(Clone, Copy)]
+pub struct CryptoAsset {
+    pub metadata: FiveW1H,
+    pub cbom_attached: bool,
+    pub unmitigated_quantum_vuln_count: u64,
+    pub status: MigrationStatus,
+}
+
+#[derive(Clone, Copy)]
+pub enum CertifyOutcome {
+    Certified(CryptoAsset),
+    Denied,
+}
+
+#[total]
+pub fn is_5w1h_complete(m: FiveW1H) -> bool
+ensures {
+    result == (m.has_what && m.has_where && m.has_why && m.has_who && m.has_when && m.has_how)
+}
+{
+    m.has_what && m.has_where && m.has_why && m.has_who && m.has_when && m.has_how
+}
+
+/// Strictly gates transition to QuantumSafe behind complete 5W1H, attached CBOM, and zero open vulns.
+#[total]
+pub fn certify_quantum_safe(a: CryptoAsset) -> CertifyOutcome
+ensures {
+    match result {
+        CertifyOutcome::Certified(next) =>
+            is_5w1h_complete(a.metadata)
+            && a.cbom_attached
+            && a.unmitigated_quantum_vuln_count == 0
+            && match next.status { MigrationStatus::QuantumSafe => true, _ => false },
+        CertifyOutcome::Denied =>
+            !is_5w1h_complete(a.metadata)
+            || !a.cbom_attached
+            || a.unmitigated_quantum_vuln_count != 0,
+    }
+}
+{
+    if is_5w1h_complete(a.metadata) && a.cbom_attached && a.unmitigated_quantum_vuln_count == 0 {
+        CertifyOutcome::Certified(CryptoAsset {
+            metadata: a.metadata,
+            cbom_attached: a.cbom_attached,
+            unmitigated_quantum_vuln_count: a.unmitigated_quantum_vuln_count,
+            status: MigrationStatus::QuantumSafe,
+        })
+    } else {
+        CertifyOutcome::Denied
+    }
+}

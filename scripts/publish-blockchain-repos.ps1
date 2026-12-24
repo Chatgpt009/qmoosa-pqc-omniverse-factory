@@ -34,9 +34,11 @@ param(
   [ValidateSet("public", "private")]
   [string]$Visibility = "public",
   [ValidateRange(1, 40)]
+  [int]$StartAt = 1,
+  [ValidateRange(1, 40)]
   [int]$MaxRepos = 1,
-  [ValidateRange(5, 120)]
-  [int]$DelaySeconds = 10,
+  [ValidateRange(30, 300)]
+  [int]$DelaySeconds = 60,
   [switch]$Execute
 )
 
@@ -146,17 +148,18 @@ if (-not (Test-Path $ManifestPath)) {
 }
 
 $manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
-$selected = $manifest | Select-Object -First $MaxRepos
+$selected = $manifest | Select-Object -Skip ($StartAt - 1) -First $MaxRepos
 
 $count = 0
 foreach ($item in $selected) {
   $count++
+  $globalIdx = $StartAt + $count - 1
   $localPath = Join-Path $ReposDir $item.repoName
-  Write-Host "`n[$count/$($selected.Count)] $($item.chainName) -> $($item.repoName) ($($item.projectCount) projects)" -ForegroundColor Cyan
+  Write-Host "`n[$globalIdx/$($manifest.Count)] $($item.chainName) -> $($item.repoName) ($($item.projectCount) projects)" -ForegroundColor Cyan
   Publish-SingleRepo -LocalPath $localPath -RepoName $item.repoName
 
   if ($Execute -and $count -lt $selected.Count) {
-    Write-Host "Pausing $DelaySeconds seconds to respect GitHub rate limits..." -ForegroundColor Gray
+    Write-Host "Pausing $DelaySeconds seconds to respect GitHub secondary rate limits..." -ForegroundColor Gray
     Start-Sleep -Seconds $DelaySeconds
   }
 }

@@ -63,9 +63,9 @@ function renderKpis() {
       <div class="kpi-sub">Tracked for hybrid PQC migration</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Lean 4.37.1 Proofs</div>
+      <div class="kpi-label">Lean 4.37.1 / Rattle</div>
       <div class="kpi-val" style="color:var(--ok)">7/7</div>
-      <div class="kpi-sub">Supply, burn, epoch &amp; 5W1H gates</div>
+      <div class="kpi-sub">Lean verified · Rattle .rt scaffold</div>
     </div>
   `;
 }
@@ -227,7 +227,8 @@ function renderProjectDetail(root, slug) {
 - **Conway Automaton Rule:** \`${t.automatonRule}\`
 - **PQC Standards:** ${t.pqcStandards.join(", ")}
 - **Linked CBOM Ref:** \`${t.cbomRef}\`
-- **Formal Verification:** \`lean-proofs/TokenomicsInvariants.lean\` (Lean 4.37.1)
+- **Formal Verification:** \`lean-proofs/TokenomicsInvariants.lean\` (Lean 4.37.1 — verified)
+- **Rattle Contract Scaffold:** \`rattle-contracts/src/tokenomics.rt\` & \`migration_gate.rt\` (experimental research preview)
 
 ## Target Blockchains (${t.chains.length})
 

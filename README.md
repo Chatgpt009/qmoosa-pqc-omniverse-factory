@@ -61,6 +61,7 @@ A production-ready monorepo blueprint for managing **100,000 Post-Quantum Crypto
 ```text
 qmoosa-pqc-omniverse-factory/
 ├── lean-proofs/                        # Lean 4.37.1 verified tokenomics + 5W1H/CBOM proofs
+├── rattle-contracts/                   # Anthropic Rattle (.rt/.antt) research-preview contract scaffolds
 ├── crypto-inventory/                   # 4-Category + 5W1H inventory, CycloneDX 1.6 CBOM & SAST scanner
 ├── registry/
 │   ├── blockchains.json                # Master catalog of all 40 blockchains

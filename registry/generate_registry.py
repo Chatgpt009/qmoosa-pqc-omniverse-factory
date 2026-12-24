@@ -92,10 +92,57 @@ def load_blockchains() -> List[Dict[str, str]]:
     return json.loads(BLOCKCHAINS_PATH.read_text(encoding="utf-8"))
 
 
-def make_symbol(base: str, idx: int) -> str:
-    clean = "".join(ch for ch in base.upper() if ch.isalnum())[:5]
-    suffix = f"{idx:05d}"[-4:]
-    return f"Q{clean}{suffix}"[:12]
+RESERVED_TICKERS = {
+    "BTC", "ETH", "SOL", "USDT", "USDC", "BNB", "XRP", "ADA", "DOGE", "TON",
+    "DOT", "TRX", "AVAX", "LINK", "MATIC", "POL", "SUI", "APT", "NEAR", "ATOM",
+    "ALGO", "XLM", "ICP", "HBAR", "FIL", "KAS", "QRL", "ARB", "STRK", "SEI",
+    "INJ", "TIA", "MNT", "UNI", "AAVE", "MKR", "LTC", "BCH", "XMR", "SHIB",
+    "PEPE", "BONK", "WIF", "FTM", "CELO", "GNO", "XTZ", "DAI", "FRAX", "LDO",
+    "RPL", "ENA", "JUP", "PYTH", "RENDER", "FET", "TAO", "WLD", "BLUR", "ENS",
+    "CRV", "COMP", "SNX", "SUSHI", "GRT", "SAND", "MANA", "AXS", "IMX", "OP",
+}
+
+ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+
+def _int_to_alpha(n: int, length: int) -> str:
+    chars = []
+    for _ in range(length):
+        n, rem = divmod(n, 26)
+        chars.append(ALPHABET[rem])
+    return "".join(reversed(chars))
+
+
+def make_symbol(base: str, idx: int, used: set[str]) -> str:
+    """
+    Generate a GUARANTEED UNIQUE 3-or-4-letter uppercase crypto ticker symbol
+    (excluding major existing coin tickers in RESERVED_TICKERS).
+    Uses readable base prefix + short deterministic suffix when available,
+    falling back to collision-free base-26 over 456,976 4-letter codes.
+    """
+    clean = "".join(ch for ch in base.upper() if ch.isalpha())
+    # Try readable 4-letter candidates anchored on the lineage name first
+    if idx <= 260 and len(clean) >= 3:
+        cand3 = clean[:3]
+        if cand3 not in RESERVED_TICKERS and cand3 not in used:
+            used.add(cand3)
+            return cand3
+        cand4 = (clean[:4]).ljust(4, "X")
+        if cand4 not in RESERVED_TICKERS and cand4 not in used:
+            used.add(cand4)
+            return cand4
+
+    # Bijective collision-free scramble over 26^4 = 456,976 pure-letter tickers
+    # Uses a prime coprime to 456,976 (456,976 = 2^4 * 13^4, so 197,351 is coprime)
+    total_4 = 26 ** 4
+    k = idx
+    while True:
+        code = (k * 197_351 + 73_129) % total_4
+        sym = _int_to_alpha(code, 4)
+        if sym not in RESERVED_TICKERS and sym not in used:
+            used.add(sym)
+            return sym
+        k += 1
 
 
 def pick_chains(idx: int, digest: bytes, chain_ids: List[str]) -> tuple[str, List[str]]:
@@ -118,6 +165,7 @@ def pick_chains(idx: int, digest: bytes, chain_ids: List[str]) -> tuple[str, Lis
 
 
 def generate_entries(count: int, chain_ids: List[str]) -> Iterator[Dict[str, object]]:
+    used_symbols: set[str] = set()
     for i in range(1, count + 1):
         cat_idx = (i - 1) % 4
         category, pool = CATEGORY_POOLS[cat_idx]
@@ -126,10 +174,11 @@ def generate_entries(count: int, chain_ids: List[str]) -> Iterator[Dict[str, obj
         qual = QUALIFIERS[(seq // len(pool)) % len(QUALIFIERS)]
         cycle = seq // (len(pool) * len(QUALIFIERS))
         display_name = f"{base} {qual}" if cycle == 0 else f"{base} {qual} {cycle + 1}"
+        symbol = make_symbol(base, i, used_symbols)
         slug = (
-            f"{base.lower().replace(' ', '-')}-{qual.lower()}-{i}"
+            f"{symbol.lower()}-{base.lower().replace(' ', '-')}-{i}"
             if i > 4
-            else f"{base.lower().replace(' ', '-')}-{qual.lower()}"
+            else f"{symbol.lower()}-{base.lower().replace(' ', '-')}"
         )
         digest = hashlib.sha256(f"{slug}:{i}".encode("utf-8")).digest()
         primary_chain, chains = pick_chains(i, digest, chain_ids)
@@ -138,8 +187,8 @@ def generate_entries(count: int, chain_ids: List[str]) -> Iterator[Dict[str, obj
         yield {
             "id": i,
             "slug": slug,
-            "name": f"{display_name} Token",
-            "symbol": make_symbol(base, i),
+            "name": f"{display_name}",
+            "symbol": symbol,
             "category": category,
             "lineage": base.replace("-", " "),
             "primaryChain": primary_chain,

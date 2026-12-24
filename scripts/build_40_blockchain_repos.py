@@ -60,6 +60,7 @@ def make_repo_readme(chain: Dict[str, str], repo_name: str, entries: List[Dict[s
 - `registry/tokens.json` — All **{len(entries):,}** unique projects whose primary blockchain is **{chain['name']}**
 - `registry/blockchains.json` — Full 40-blockchain catalog metadata
 - `lean-proofs/TokenomicsInvariants.lean` — Formally verified invariants (Lean 4.37.1)
+- `rattle-contracts/` — Rattle (`.rt`) + AnTT (`.antt`) research-preview contract scaffolds (unverified until run with Rattle toolchain on Linux x86-64)
 - `crypto-inventory/` — 4-Category 5W1H Cryptographic Inventory + CycloneDX 1.6 CBOM + SAST scanner
 - `web/` — Zero-build GitHub Pages explorer (standalone)
 
@@ -89,9 +90,8 @@ def main() -> None:
     for entry in generate_entries(TOTAL_PROJECTS, chain_ids):
         buckets[str(entry["primaryChain"])].append(entry)
 
-    if OUT_ROOT.exists():
-        shutil.rmtree(OUT_ROOT)
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
+    # Update repos in place so any existing .git/ folders (already pushed repos) are preserved!
 
     manifest = []
     for chain in blockchains:
@@ -106,6 +106,8 @@ def main() -> None:
 
         (repo_dir / "registry").mkdir(parents=True, exist_ok=True)
         (repo_dir / "lean-proofs").mkdir(parents=True, exist_ok=True)
+        (repo_dir / "rattle-contracts" / "src").mkdir(parents=True, exist_ok=True)
+        (repo_dir / "rattle-contracts" / "specs").mkdir(parents=True, exist_ok=True)
         (repo_dir / "crypto-inventory").mkdir(parents=True, exist_ok=True)
         (repo_dir / "web" / "data").mkdir(parents=True, exist_ok=True)
 
@@ -120,6 +122,11 @@ def main() -> None:
 
         for fname in ("lean-toolchain", "lakefile.toml", "TokenomicsInvariants.lean"):
             shutil.copy2(ROOT / "lean-proofs" / fname, repo_dir / "lean-proofs" / fname)
+
+        shutil.copy2(ROOT / "rattle-contracts" / "README.md", repo_dir / "rattle-contracts" / "README.md")
+        shutil.copy2(ROOT / "rattle-contracts" / "src" / "tokenomics.rt", repo_dir / "rattle-contracts" / "src" / "tokenomics.rt")
+        shutil.copy2(ROOT / "rattle-contracts" / "src" / "migration_gate.rt", repo_dir / "rattle-contracts" / "src" / "migration_gate.rt")
+        shutil.copy2(ROOT / "rattle-contracts" / "specs" / "tokenomics.antt", repo_dir / "rattle-contracts" / "specs" / "tokenomics.antt")
 
         for fname in ("schema-5w1h.json", "inventory.json", "cbom.cdx.json", "scan_cbom.py"):
             shutil.copy2(ROOT / "crypto-inventory" / fname, repo_dir / "crypto-inventory" / fname)

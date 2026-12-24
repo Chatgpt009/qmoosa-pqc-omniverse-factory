@@ -1,0 +1,16 @@
+-- QMoosa PQC Omniverse Factory — Companion AnTT Specification Stub
+-- Status: EXPERIMENTAL RESEARCH PREVIEW SCAFFOLD (NOT checked on this Windows host).
+-- Corresponding machine-checked proofs: lean-proofs/TokenomicsInvariants.lean (Lean 4.37.1).
+
+module QMoosa.Specs.Tokenomics where
+
+-- Proof obligations matching rattle-contracts/src/tokenomics.rt:
+--   1. mint_preserves_cap        : Minted next => next.total_supply <= s.total_supply + s.max_emission_per_epoch
+--   2. mint_epoch_monotonic      : Minted next => next.last_epoch > s.last_epoch
+--   3. unverified_cannot_mint    : s.pqc_verified = false => mint_epoch s epoch req = Rejected
+--   4. burn_conserves_history    : Burned next => next.total_supply + next.total_burned = s.total_supply + s.total_burned
+
+-- Proof obligations matching rattle-contracts/src/migration_gate.rt:
+--   5. quantum_safe_requires_5w1h       : Certified next => is_5w1h_complete a.metadata = true
+--   6. quantum_safe_requires_cbom       : Certified next => a.cbom_attached = true
+--   7. quantum_safe_requires_zero_vulns : Certified next => a.unmitigated_quantum_vuln_count = 0

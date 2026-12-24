@@ -23,6 +23,7 @@ All human contributors and AI agents working in this repository must follow thes
 | Component | Status | Notes |
 | --- | --- | --- |
 | `lean-proofs/TokenomicsInvariants.lean` | **Verified** | Type-checked with `leanprover/lean4:v4.37.1` |
+| `rattle-contracts/` (`.rt` / `.antt`) | **Scaffold** | Research-preview Rattle syntax mirror; requires Rattle + AnTT on Linux x86-64 (not audited / not for production) |
 | `crypto-inventory/scan_cbom.py` | **Verified** | Real Python 3.12 SAST + 5W1H audit script |
 | `registry/generate_registry.py` | **Verified** | Deterministic 100k generator + schema checks |
 | `engine/conway-automaton/conway_engine.py` | **Verified** | Real B3/S23 & B36/S23 cellular automaton |
