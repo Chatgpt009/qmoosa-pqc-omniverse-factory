@@ -481,6 +481,10 @@ function renderAutomaton(root) {
   const ctx = canvas.getContext("2d");
 
   function draw() {
+    const cellsEl = document.getElementById("life-cells");
+    const epochEl = document.getElementById("life-epoch");
+    const supplyEl = document.getElementById("life-supply");
+    if (!cellsEl || !epochEl || !supplyEl) return;
     ctx.fillStyle = "#070b13";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     let live = 0;
@@ -496,9 +500,9 @@ function renderAutomaton(root) {
         }
       }
     }
-    document.getElementById("life-cells").textContent = String(live);
-    document.getElementById("life-epoch").textContent = String(epoch);
-    document.getElementById("life-supply").textContent = totalSupply.toLocaleString();
+    cellsEl.textContent = String(live);
+    epochEl.textContent = String(epoch);
+    supplyEl.textContent = totalSupply.toLocaleString();
   }
 
   async function step() {
